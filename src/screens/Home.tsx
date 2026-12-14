@@ -1,6 +1,12 @@
+import { useEffect } from 'react'
 import { motion } from 'motion/react'
 import { ArrowDown, ArrowUp, BookOpen, Check, ChevronRight, Droplets, MapPin, Moon, RefreshCw, Settings2, Wind } from 'lucide-react'
 import { pairOf } from '../lib/quran'
+import { feed, mixed } from '../lib/feed'
+import { inDays, upcoming as jobDates } from '../lib/jobs'
+import { hasRemote, mail } from '../lib/remote'
+import { setDayPart } from './Day'
+import { NewsCard } from '../ui/cards'
 import { PRAYERS, nextPrayer, type Times } from '../lib/prayer'
 import { setState, useStore, type Place } from '../lib/store'
 import { daysUntil, dueLabel, fmtCountdown, fmtDayMonth, fmtHijri, fmtTime, fmtWeekday, fmtWeekdayShort, haptic } from '../lib/util'
@@ -38,6 +44,29 @@ export function Home({
   const upcoming = [...payments].sort((a, b) => a.due.localeCompare(b.due)).slice(0, 2)
   const open = todos.filter((t) => !t.done)
   const hijri = fmtHijri(now)
+  const jobs = useStore((s) => s.jobs)
+  const dates = jobDates(jobs, now).filter((e) => e.days <= 30).slice(0, 4)
+  const mails = mail.use()
+  const news = feed.use()
+  const important = [...(mails.data ?? [])].sort((a, b) => Number(b.important) - Number(a.important) || b.at - a.at).slice(0, 4)
+  const top = mixed(news.data ?? []).slice(0, 6)
+  const remoteKey = useStore((s) => s.settings.remote.key)
+
+  useEffect(() => {
+    const load = () => {
+      if (document.visibilityState !== 'visible') return
+      void feed.refresh()
+      if (hasRemote()) void mail.refresh()
+    }
+    load()
+    document.addEventListener('visibilitychange', load)
+    return () => document.removeEventListener('visibilitychange', load)
+  }, [remoteKey])
+
+  const openDay = (part: 'todo' | 'pay' | 'quran') => {
+    setDayPart(part)
+    go(3)
+  }
 
   return (
     <motion.div className="home" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07 } } }}>
@@ -126,6 +155,52 @@ export function Home({
         ))}
       </motion.ol>
 
+      {dates.length > 0 && (
+        <motion.section className="panel soon" variants={rise}>
+          <button className="soon-head" onClick={() => go(1)}>
+            <h2>Sınav ve başvuru tarihleri</h2>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+          <ul className="rows">
+            {dates.map((e) => (
+              <li key={`${e.job.id}${e.date}${e.label}`}>
+                <button className="row" onClick={() => go(1)}>
+                  <span className="row-main">
+                    {e.job.company}
+                    <small>{e.label}</small>
+                  </span>
+                  <span className={`due${e.days <= 3 ? ' near' : ''}`}>{inDays(e.days)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </motion.section>
+      )}
+
+      {hasRemote() && (
+        <motion.section className="panel soon" variants={rise}>
+          <button className="soon-head" onClick={() => void mail.refresh(true)}>
+            <h2>Mailler</h2>
+            <RefreshCw size={16} aria-label="Yenile" className={mails.loading ? 'spin' : undefined} />
+          </button>
+          {mails.error && <p className="muted pad">{mails.error}</p>}
+          {important.length === 0 && !mails.error && <p className="muted pad">{mails.loading ? 'Alınıyor…' : 'Yeni mail yok.'}</p>}
+          <ul className="rows">
+            {important.map((m) => (
+              <li key={m.id}>
+                <a className="row" href={`https://mail.google.com/mail/u/0/#inbox/${encodeURIComponent(m.id)}`} target="_blank" rel="noreferrer">
+                  <span className={`row-main mail${m.unread ? ' unread' : ''}`}>
+                    {m.from}
+                    <small>{m.subject}</small>
+                  </span>
+                  {m.important && <span className="due near">Önemli</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </motion.section>
+      )}
+
       {w && w.hourly.length > 0 && (
         <motion.section className="panel hours" variants={rise} aria-label="Saatlik tahmin">
           <ul>
@@ -142,7 +217,7 @@ export function Home({
       )}
 
       <motion.section className="panel soon" variants={rise}>
-        <button className="soon-head" onClick={() => go(3)}>
+        <button className="soon-head" onClick={() => openDay('pay')}>
           <h2>Ödemeler</h2>
           <ChevronRight size={18} aria-hidden="true" />
         </button>
@@ -154,7 +229,7 @@ export function Home({
               const d = daysUntil(p.due, now)
               return (
                 <li key={p.id}>
-                  <button className="row" onClick={() => go(3)}>
+                  <button className="row" onClick={() => openDay('pay')}>
                     <span className="row-ico">
                       <PayIcon kind={p.kind} />
                     </span>
@@ -166,7 +241,7 @@ export function Home({
             })}
           </ul>
         )}
-        <button className="soon-head second" onClick={() => go(1)}>
+        <button className="soon-head second" onClick={() => openDay('todo')}>
           <h2>Yapılacaklar</h2>
           <span className="count">{open.length}</span>
           <ChevronRight size={18} aria-hidden="true" />
@@ -199,7 +274,7 @@ export function Home({
         )}
       </motion.section>
 
-      <motion.button className="panel q-card" variants={rise} onClick={() => go(0)}>
+      <motion.button className="panel q-card" variants={rise} onClick={() => openDay('quran')}>
         <span className="row-ico">
           <BookOpen size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
@@ -210,6 +285,18 @@ export function Home({
         <span className={`due${quran.done ? ' ok' : ''}`}>{quran.done ? 'Okundu' : 'Bugün okunacak'}</span>
         <ChevronRight size={18} aria-hidden="true" />
       </motion.button>
+
+      {top.length > 0 && (
+        <motion.div className="feed" variants={rise}>
+          <button className="soon-head" onClick={() => go(0)}>
+            <h2>Gündemden</h2>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+          {top.map((i) => (
+            <NewsCard key={i.id} item={i} />
+          ))}
+        </motion.div>
+      )}
 
       {w && w.daily.length > 1 && (
         <motion.section className="panel week" variants={rise} aria-label="7 günlük tahmin">

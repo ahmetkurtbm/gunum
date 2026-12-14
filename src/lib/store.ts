@@ -22,7 +22,20 @@ export type ProfileGroup = { id: string; title: string; fields: Field[] }
 export type PrayerKey = 'imsak' | 'gunes' | 'ogle' | 'ikindi' | 'aksam' | 'yatsi'
 export type Place = { name: string; region: string; lat: number; lon: number }
 
+export type Job = {
+  id: string
+  company: string
+  role: string
+  status: string
+  link: string
+  next: string
+  detail: string
+  events: { date: string; label: string }[] // date: YYYY-MM-DD
+  source: 'manual' | 'sync'
+}
+
 export type Settings = {
+  remote: { url: string; key: string }
   place: Place
   prayer: { enabled: boolean; atTime: boolean; before: number; which: Record<PrayerKey, boolean> }
   pay: { enabled: boolean; daysBefore: number; hour: number }
@@ -35,6 +48,7 @@ export type State = {
   quran: QuranState
   payments: Payment[]
   todos: Todo[]
+  jobs: Job[]
   profile: ProfileGroup[]
   settings: Settings
 }
@@ -47,6 +61,7 @@ function defaults(): State {
     quran: { page: 1, day: '', done: false, edition: 'tr.diyanet', size: 1, hatim: 0 },
     payments: [],
     todos: [],
+    jobs: [],
     profile: [
       { id: uid(), title: 'Kişisel', fields: [f('Ad Soyad'), f('TC Kimlik No'), f('Telefon'), f('E-posta'), f('Doğum tarihi')] },
       { id: uid(), title: 'Banka', fields: [f('IBAN'), f('Banka')] },
@@ -54,6 +69,7 @@ function defaults(): State {
       { id: uid(), title: 'Aile', fields: [] },
     ],
     settings: {
+      remote: { url: '', key: '' },
       place: { name: 'Osmaniye', region: 'Merkez', lat: 37.0742, lon: 36.2478 },
       prayer: {
         enabled: true,
@@ -74,8 +90,10 @@ function normalize(raw: unknown): State {
     quran: { ...d.quran, ...r.quran },
     payments: Array.isArray(r.payments) ? r.payments : d.payments,
     todos: Array.isArray(r.todos) ? r.todos : d.todos,
+    jobs: Array.isArray(r.jobs) ? r.jobs : d.jobs,
     profile: Array.isArray(r.profile) ? r.profile : d.profile,
     settings: {
+      remote: { ...d.settings.remote, ...r.settings?.remote },
       place: { ...d.settings.place, ...r.settings?.place },
       prayer: {
         ...d.settings.prayer,
@@ -122,13 +140,20 @@ export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => sel(state))
 }
 
-export const exportData = () => JSON.stringify(state)
+// Gizli anahtar yedeğe girmez.
+export const exportData = () =>
+  JSON.stringify({ ...state, settings: { ...state.settings, remote: { ...state.settings.remote, key: '' } } })
 
 export function importData(json: string): boolean {
   try {
     const parsed = JSON.parse(json)
     if (!parsed || typeof parsed !== 'object' || !('settings' in parsed)) return false
-    setState(() => normalize(parsed))
+    setState((s) => {
+      const next = normalize(parsed)
+      // Yedekteki adres başka olabilir; anahtar yalnızca aynı adres için korunur.
+      if (!next.settings.remote.key && next.settings.remote.url === s.settings.remote.url) next.settings.remote.key = s.settings.remote.key
+      return next
+    })
     return true
   } catch {
     return false

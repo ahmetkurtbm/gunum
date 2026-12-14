@@ -1,4 +1,4 @@
-# Günüm
+# Pusula
 
 **Kendim İçin Yaptığım Mobil Hobi Projesidir.**
 
@@ -17,9 +17,15 @@ Günlük hayatımı kolaylaştırmak için kendi telefonuma kurduğum küçük b
 
 ## Neler var
 
-Altta beş sekme var, ana sayfa ortada. Sayfalar arasında sağa sola kaydırarak geçiliyor.
+Altta beş sekme var, Akış ortada. Sayfalar arasında sağa sola kaydırarak geçiliyor.
 
-- **Ana sayfa:** seçili konumun (varsayılan Osmaniye Merkez) hava durumu, saatlik ve 7 günlük tahmin; güneşin gün içindeki yolu üzerinde namaz vakitleri ve sıradaki vakte kalan süre; yaklaşan ödemeler ile bekleyen işler.
+- **Akış:** hava ve namaz vakitleri, yaklaşan sınav ve başvuru tarihleri, mailler, ödemeler, işler ve gündem kartları.
+- **Gündem:** yapay zekâ haberleri, yeni açık modeller, haftanın GitHub repoları; arka uç bağlıysa Google/NVIDIA ve iş piyasası haberleri.
+- **İş:** başvurular, fırsatlar, ilan linkleri, sınav ve mülakat tarihleri.
+- **Günüm:** yapılacaklar, ödemeler ve Kur'an meali.
+- **Google bağlantısı (isteğe bağlı):** mail ve ek haberler için [backend/KURULUM.md](backend/KURULUM.md).
+
+- **Hava ve vakitler:** seçili konumun (varsayılan Osmaniye Merkez) hava durumu, saatlik ve 7 günlük tahmin; güneşin gün içindeki yolu üzerinde namaz vakitleri ve sıradaki vakte kalan süre.
 - **Canlı arka plan:** gökyüzü günün vaktine göre değişir (imsak, gün doğumu, öğle, gün batımı, gece) ve havaya göre bulut, yağmur ya da kar çizilir.
 - **Ödemeler:** listede yalnızca ad ve son ödeme tarihine kalan gün görünür. Abone bilgileri ayrıntıda durur, dokununca kopyalanır. "Ödendi" denince aylık ödeme bir sonraki aya geçer.
 - **Yapılacaklar:** yazarak ya da mikrofona basıp söyleyerek iş eklenir.

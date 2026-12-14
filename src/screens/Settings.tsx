@@ -4,6 +4,7 @@ import { PRAYERS } from '../lib/prayer'
 import { exportData, importData, setPreview, setState, usePreview, useStore, type Settings as S, type SkyWeather } from '../lib/store'
 import { askExact, askPermission, notifyStatus, reschedule, testNotification, type NotifyStatus } from '../lib/notify'
 import { copyText, haptic, pad } from '../lib/util'
+import { RemoteSettings } from './Remote'
 import { searchPlace, type GeoResult } from '../lib/weather'
 import { Chips, Toggle, toast } from '../ui/kit'
 
@@ -43,6 +44,7 @@ export function Settings({ now }: { now: Date }) {
 
   return (
     <div className="settings">
+      <RemoteSettings />
 
       <section className="group">
         <h2>Konum</h2>
@@ -141,7 +143,7 @@ export function Settings({ now }: { now: Date }) {
       </section>
 
       <section className="group">
-        <h2>Ödeme hatırlatmaları</h2>
+        <h2>Ödeme ve iş hatırlatmaları</h2>
         <div className="panel pad-in">
           <div className="set-row">
             <span>Bildirim gönder</span>
@@ -273,7 +275,7 @@ export function Settings({ now }: { now: Date }) {
         </div>
       </section>
 
-      <p className="stamp">Günüm 1.0 · Namaz vakitleri Diyanet yöntemiyle hesaplanır, resmi takvimden 1-2 dakika sapabilir.</p>
+      <p className="stamp">Pusula 2.0 · Namaz vakitleri Diyanet yöntemiyle hesaplanır, resmi takvimden 1-2 dakika sapabilir.</p>
     </div>
   )
 }

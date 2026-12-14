@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { App as NativeApp } from '@capacitor/app'
-import { BookOpen, House, ListChecks, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { Briefcase, House, ListChecks, Newspaper, UserRound, type LucideIcon } from 'lucide-react'
 import { timesFor } from './lib/prayer'
 import { skyAt } from './lib/sky'
 import { usePreview, useStore } from './lib/store'
 import { haptic, isNative } from './lib/util'
 import { useWeather, wxInfo } from './lib/weather'
 import { Home } from './screens/Home'
-import { Payments } from './screens/Payments'
+import { Day } from './screens/Day'
+import { Gundem } from './screens/Gundem'
+import { Jobs } from './screens/Jobs'
 import { Profile } from './screens/Profile'
-import { Quran } from './screens/Quran'
 import { Settings } from './screens/Settings'
-import { Todos } from './screens/Todos'
 import { Sheet, ToastHost, popBack } from './ui/kit'
 import { Sky } from './ui/Sky'
 
 const TABS: { label: string; icon: LucideIcon }[] = [
-  { label: 'Kur’an', icon: BookOpen },
-  { label: 'Yapılacaklar', icon: ListChecks },
-  { label: 'Ana sayfa', icon: House },
-  { label: 'Ödemeler', icon: Wallet },
+  { label: 'Gündem', icon: Newspaper },
+  { label: 'İş', icon: Briefcase },
+  { label: 'Akış', icon: House },
+  { label: 'Günüm', icon: ListChecks },
   { label: 'Profil', icon: UserRound },
 ]
 const HOME = 2
@@ -122,16 +122,16 @@ export default function App() {
       <Sky sky={sky} wx={wx} progress={scrollXProgress} />
       <main className="pager" ref={pager}>
         <Page index={0} progress={scrollXProgress} active={active}>
-          <Quran />
+          <Gundem />
         </Page>
         <Page index={1} progress={scrollXProgress} active={active}>
-          <Todos />
+          <Jobs now={now} />
         </Page>
         <Page index={2} progress={scrollXProgress} active={active}>
           <Home now={now} times={times} place={place} weather={weather} go={go} openSettings={openSettings} />
         </Page>
         <Page index={3} progress={scrollXProgress} active={active}>
-          <Payments now={now} />
+          <Day now={now} />
         </Page>
         <Page index={4} progress={scrollXProgress} active={active}>
           <Profile />
